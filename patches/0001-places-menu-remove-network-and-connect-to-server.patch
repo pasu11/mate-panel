@@ -1,0 +1,29 @@
+--- a/mate-panel/panel-menu-items.c
++++ b/mate-panel/panel-menu-items.c
+@@ -1087,26 +1087,8 @@
+ 	panel_place_menu_item_append_local_gio (place_item, places_menu);
+ 	add_menu_separator (places_menu);
+ 
+-	panel_menu_items_append_place_item (
+-			PANEL_ICON_NETWORK, NULL,
+-			_("Network"),
+-			_("Browse bookmarked and local network locations"),
+-			places_menu,
+-			G_CALLBACK (activate_uri),
+-			"network://");
+ 	panel_place_menu_item_append_remote_gio (place_item, places_menu);
+ 
+-	if (panel_is_program_in_path ("caja-connect-server") ||
+-	    panel_is_program_in_path ("nautilus-connect-server") ||
+-	    panel_is_program_in_path ("nemo-connect-server")) {
+-		GtkWidget *item = panel_menu_items_create_action_item (PANEL_ACTION_CONNECT_SERVER);
+-		if (item != NULL)
+-			gtk_menu_shell_append (GTK_MENU_SHELL (places_menu),
+-					       item);
+-	}
+-
+-	add_menu_separator (places_menu);
+-
+ 	if (panel_is_program_in_path ("mate-search-tool"))
+ 		panel_menu_items_append_from_desktop (places_menu,
+ 						      "mate-search-tool.desktop",

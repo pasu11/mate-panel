@@ -44,9 +44,12 @@
 #include <gdk/gdkkeysyms.h>
 #include <matemenu-tree.h>
 
+#include <libmate-desktop/mate-desktop.h>
 #define MATE_DESKTOP_USE_UNSTABLE_API
 #include <libmate-desktop/mate-desktop-utils.h>
+#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
 #include <libmate-desktop/mate-systemd.h>
+#endif
 
 #include <libpanel-util/panel-error.h>
 #include <libpanel-util/panel-glib.h>
@@ -459,6 +462,7 @@ panel_run_dialog_launch_command (PanelRunDialog *dialog,
 	} else {
 		g_child_watch_add (pid, dummy_child_watch, NULL);
 
+#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
 		mate_start_systemd_scope (locale_command,
 					  pid,
 					  NULL,
@@ -466,6 +470,7 @@ panel_run_dialog_launch_command (PanelRunDialog *dialog,
 					  NULL,
 					  NULL,
 					  NULL);
+#endif
 	}
 
 	g_strfreev (argv);

@@ -1,0 +1,93 @@
+--- a/meson.build
++++ b/meson.build
+@@ -181,7 +181,7 @@
+ pango_dep = dependency('pango', version: '>= 1.15.4')
+ gtk_dep = dependency('gtk+-3.0', version: '>= 3.24.0')
+ cairo_dep = dependency('cairo', version: '>= 1.0.0')
+-mate_desktop_dep = dependency('mate-desktop-2.0', version: '>= 1.29.1')
++mate_desktop_dep = dependency('mate-desktop-2.0', version: '>= 1.28.0')
+ config_h.set('HAVE_MATE_MONITOR_INFO',
+   cc.has_header('libmate-desktop/mate-monitor-info.h', dependencies: mate_desktop_dep,
+                 args: '-DMATE_DESKTOP_USE_UNSTABLE_API'))
+--- a/mate-panel/libpanel-util/panel-launch.c
++++ b/mate-panel/libpanel-util/panel-launch.c
+@@ -30,8 +30,12 @@
+ #include <gdk/gdk.h>
+ #include <gtk/gtk.h>
+ 
++#include <libmate-desktop/mate-desktop.h>
++
++#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
+ #define MATE_DESKTOP_USE_UNSTABLE_API
+ #include <libmate-desktop/mate-systemd.h>
++#endif
+ 
+ #include "panel-error.h"
+ #include "panel-glib.h"
+@@ -104,6 +108,7 @@
+ 		app_name = g_app_info_get_executable (G_APP_INFO (gapp));
+ 
+ 	/* Start async request; we don't care about the result */
++#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
+ 	mate_start_systemd_scope (app_name,
+ 				  pid,
+ 				  NULL,
+@@ -111,6 +116,9 @@
+ 				  NULL,
+ 				  NULL,
+ 				  NULL);
++#else
++	(void) app_name;
++#endif
+ }
+ 
+ gboolean
+@@ -298,6 +306,7 @@
+ 	if (local_error == NULL && retval == TRUE) {
+ 		g_child_watch_add (pid, dummy_child_watch, NULL);
+ 
++#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
+ 		mate_start_systemd_scope (fallback_exec,
+ 					  pid,
+ 					  NULL,
+@@ -305,6 +314,9 @@
+ 					  NULL,
+ 					  NULL,
+ 					  NULL);
++#else
++		(void) fallback_exec;
++#endif
+ 		return TRUE;
+ 	}
+ 
+--- a/mate-panel/panel-run-dialog.c
++++ b/mate-panel/panel-run-dialog.c
+@@ -44,9 +44,12 @@
+ #include <gdk/gdkkeysyms.h>
+ #include <matemenu-tree.h>
+ 
++#include <libmate-desktop/mate-desktop.h>
+ #define MATE_DESKTOP_USE_UNSTABLE_API
+ #include <libmate-desktop/mate-desktop-utils.h>
++#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
+ #include <libmate-desktop/mate-systemd.h>
++#endif
+ 
+ #include <libpanel-util/panel-error.h>
+ #include <libpanel-util/panel-glib.h>
+@@ -459,6 +462,7 @@
+ 	} else {
+ 		g_child_watch_add (pid, dummy_child_watch, NULL);
+ 
++#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
+ 		mate_start_systemd_scope (locale_command,
+ 					  pid,
+ 					  NULL,
+@@ -466,6 +470,7 @@
+ 					  NULL,
+ 					  NULL,
+ 					  NULL);
++#endif
+ 	}
+ 
+ 	g_strfreev (argv);

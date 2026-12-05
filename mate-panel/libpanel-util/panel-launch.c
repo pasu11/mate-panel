@@ -30,8 +30,12 @@
 #include <gdk/gdk.h>
 #include <gtk/gtk.h>
 
+#include <libmate-desktop/mate-desktop.h>
+
+#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
 #define MATE_DESKTOP_USE_UNSTABLE_API
 #include <libmate-desktop/mate-systemd.h>
+#endif
 
 #include "panel-error.h"
 #include "panel-glib.h"
@@ -104,6 +108,7 @@ gather_pid_callback (GDesktopAppInfo   *gapp,
 		app_name = g_app_info_get_executable (G_APP_INFO (gapp));
 
 	/* Start async request; we don't care about the result */
+#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
 	mate_start_systemd_scope (app_name,
 				  pid,
 				  NULL,
@@ -111,6 +116,9 @@ gather_pid_callback (GDesktopAppInfo   *gapp,
 				  NULL,
 				  NULL,
 				  NULL);
+#else
+	(void) app_name;
+#endif
 }
 
 gboolean
@@ -298,6 +306,7 @@ panel_launch_desktop_file_with_fallback (const char  *desktop_file,
 	if (local_error == NULL && retval == TRUE) {
 		g_child_watch_add (pid, dummy_child_watch, NULL);
 
+#if MATE_DESKTOP_CHECK_VERSION (1, 29, 1)
 		mate_start_systemd_scope (fallback_exec,
 					  pid,
 					  NULL,
@@ -305,6 +314,9 @@ panel_launch_desktop_file_with_fallback (const char  *desktop_file,
 					  NULL,
 					  NULL,
 					  NULL);
+#else
+		(void) fallback_exec;
+#endif
 		return TRUE;
 	}
 
